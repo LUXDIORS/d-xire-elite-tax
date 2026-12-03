@@ -23,7 +23,7 @@ form.addEventListener('submit',e=>{
  const pct=full.profit>0?tax1099/full.profit:0;
  $('setaside-pct').textContent=Math.round(pct*100)+'%';
  $('setaside-line').textContent=full.profit>0
-  ?`That's about ${money(pct*1000)} of every $1,000 of profit. Your 2026 profit after expenses is ${money(full.profit)}.`
+  ?`That's about ${money(pct*1000)} of every $1,000 of profit. Your 2026 profit after expenses is ${money(full.profit)}, so your estimated take-home after federal tax on it is about ${money(full.profit-tax1099)}.`
   :'Your expenses equal your income, so there is no profit to tax in this estimate.';
  $('tax-1099').textContent=money(tax1099);
  const owe=full.balance<0;
