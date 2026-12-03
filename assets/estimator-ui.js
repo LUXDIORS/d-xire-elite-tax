@@ -5,7 +5,7 @@ const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',ma
 function values(){return {status:form.querySelector('[name=status]:checked')?.value,wages:$('hasWages').checked?Number($('wages').value):0,receipts:$('hasBusiness').checked?Number($('receipts').value):0,expenses:$('hasBusiness').checked?Number($('expenses').value):0,withholding:Number($('withholding').value),payments:Number($('payments').value),ctc:Number($('ctc').value),eitcChildren:Number($('eitcChildren').value),eitcEligible:$('eitcEligible').checked};}
 function show(){steps.forEach((f,i)=>f.hidden=i!==step);document.querySelectorAll('.progress li').forEach((li,i)=>{if(i===step)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');});$('back').hidden=step===0;$('next').hidden=step===3;$('estimate-error').textContent='';if(step===3&&!$('waitlist-frame').src)$('waitlist-frame').src=$('waitlist-frame').dataset.src;steps[step].setAttribute('tabindex','-1');steps[step].focus();}
 function validate(){
- if(step===0){if(!form.querySelector('[name=status]:checked'))throw Error('Please choose your expected filing status.');if(!$('scope').checked)throw Error('Please confirm that this simplified estimator fits your situation. If not, join the waitlist below for a personal review.');}
+ if(step===0){if(!form.querySelector('[name=status]:checked'))throw Error('Please choose your expected filing status.');if(!$('scope').checked)throw Error('Please confirm that this simplified estimator fits your situation. If not, join the VIP list below for a personal review.');}
  if(step===1){if(!$('hasWages').checked&&!$('hasBusiness').checked)throw Error('Select at least one income source.');for(const el of steps[1].querySelectorAll('input[type=number]')){if(!el.closest('[hidden]')&&(el.value.trim()===''||!el.checkValidity()))throw Error('Enter a valid amount in each visible field. Use 0 if none.');}estimate(values());}
  if(step===2){if($('ctc').value.trim()===''||!$('ctc').checkValidity())throw Error('Enter a whole-number child count from 0 to 10.');current=estimate(values());try{sessionStorage.setItem('dxire-estimate-pending',JSON.stringify({result:current,at:Date.now()}));}catch{throw Error('Please allow temporary browser storage for the signup handoff, then try again.');}}
 }
@@ -20,5 +20,5 @@ $('restart').addEventListener('click',()=>{current=null;form.hidden=false;$('res
 // A prior confirmed signup in this page session lets a visitor compare scenarios.
 $('next').addEventListener('click',()=>{if(step===3&&unlocked){unlocked=false;reveal();}});
 
-// Resume only after the existing waitlist confirmation marked this tab's pending estimate ready.
+// Resume only after the existing VIP list confirmation marked this tab's pending estimate ready.
 try{const raw=sessionStorage.getItem('dxire-estimate-ready');sessionStorage.removeItem('dxire-estimate-ready');if(raw){const saved=JSON.parse(raw);if(Date.now()-saved.at<1800000&&saved.at<=Date.now()&&saved.result&&Number.isFinite(saved.result.balance)){current=saved.result;step=3;reveal();}}}catch{}
