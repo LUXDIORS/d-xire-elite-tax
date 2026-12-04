@@ -1,4 +1,4 @@
-/* Falling money bills on page open: once per visit, about 5 seconds, skipped for reduced-motion users.
+/* Falling money bills on page open: once per visit, about 9 seconds, skipped for reduced-motion users.
    Bills are drawn on a canvas and tumble, flutter and sway like paper. */
 (function () {
   try {
@@ -65,11 +65,11 @@
     photo.onload = function () { photoOk = true; };
     photo.src = "/assets/bill-100.jpg?v=1";
 
-    var count = W < 600 ? 18 : 30, bills = [];
+    var count = W < 600 ? 34 : 56, bills = [];
     for (var i = 0; i < count; i++) {
       var s = 0.75 + Math.random() * 0.5;
       bills.push({
-        x: Math.random() * W, y: -bh * 2 - Math.random() * H * 0.7,
+        x: Math.random() * W, y: -bh * 2 - Math.random() * H * 1.9,
         s: s,
         vy: 170 + Math.random() * 110,         // px per second, slow like paper
         sway: 25 + Math.random() * 45,           // side-to-side drift
@@ -82,12 +82,12 @@
       });
     }
 
-    var t0 = null, END = 5200;
+    var t0 = null, END = 9600;
     function frame(ts) {
       if (t0 === null) t0 = ts;
       var t = (ts - t0) / 1000, dt = 1 / 60;
       ctx.clearRect(0, 0, W, H);
-      var fade = t > 4.2 ? Math.max(0, 1 - (t - 4.2) / 1) : 1;
+      var fade = t > 8.6 ? Math.max(0, 1 - (t - 8.6) / 1) : 1;
       for (var i = 0; i < bills.length; i++) {
         var b = bills[i];
         // paper falls faster when edge-on, slower when flat
