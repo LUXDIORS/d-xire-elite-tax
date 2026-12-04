@@ -3,8 +3,8 @@
 (function () {
   try {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (sessionStorage.getItem("dxireDollarRain")) return;
-    sessionStorage.setItem("dxireDollarRain", "1");
+    if (sessionStorage.getItem("dxireDollarRain:" + location.pathname)) return;
+    sessionStorage.setItem("dxireDollarRain:" + location.pathname, "1");
   } catch (e) {}
 
   // Draw one stylized bill (front and back) to an offscreen canvas.
