@@ -1,0 +1,19 @@
+.sf-section{padding:56px 0}
+.sf{max-width:760px;margin:0 auto;background:#fff;border:1px solid var(--line,rgba(23,45,43,.18));border-top:6px solid var(--emerald,#0E5A46);border-radius:6px;padding:34px 36px;box-shadow:0 10px 30px rgba(23,45,43,.08)}
+.sf-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px}
+.sf-progress{display:flex;gap:6px}
+.sf-progress span{width:34px;height:6px;border-radius:3px;background:var(--cream-deep,#F0EBDD)}
+.sf-progress span.on{background:var(--amber,#F0B323)}
+.sf-q,.sf-result h2{font-family:var(--serif,Georgia,serif);font-size:clamp(24px,3.4vw,32px);line-height:1.2;margin:6px 0 4px;color:var(--ink,#172D2B);outline:none}
+.sf-hint{color:var(--muted,#52615B);margin:0 0 20px}
+.sf-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sf-opt{font:600 15px/1.35 var(--sans,Arial,sans-serif);text-align:left;padding:16px 18px;border:2px solid var(--line,rgba(23,45,43,.18));border-radius:6px;background:var(--cream,#FAF6ED);color:var(--ink,#172D2B);cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.sf-opt:hover,.sf-opt:focus-visible{border-color:var(--emerald,#0E5A46);background:#fff;transform:translateY(-1px)}
+.sf-back{margin-top:18px;background:none;border:0;padding:0;font:600 13px var(--sans,Arial,sans-serif);color:var(--muted,#52615B);text-decoration:underline;cursor:pointer}
+.sf-label{display:inline-block;background:var(--amber,#F0B323);color:var(--ink,#172D2B);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:3px}
+.sf-result p{margin:8px 0}
+.sf-extra{background:var(--cream,#FAF6ED);border-left:4px solid var(--emerald,#0E5A46);padding:10px 14px;border-radius:3px;font-size:15px}
+.sf-extra a,.sf-tool{color:var(--emerald,#0E5A46);font-weight:700}
+.sf-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:20px}
+.sf-actions .sf-tool{font-size:14px}
+@media (max-width:640px){.sf{padding:26px 20px}.sf-opts{grid-template-columns:1fr}.sf-head{flex-wrap:wrap}}
