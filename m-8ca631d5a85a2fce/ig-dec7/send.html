@@ -1,0 +1,5 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>send</title></head><body>sending…<script>
+(async()=>{const q=new URLSearchParams(location.search).get('f')||'';const names=q.split(',').filter(Boolean);
+const files=[];for(const n of names){const r=await fetch(n+'.jpg',{cache:'no-store'});files.push({name:n+'.jpg',blob:await r.blob()});}
+if(window.opener){window.opener.postMessage({dxFiles:files},'https://www.instagram.com');document.body.textContent='sent '+files.length;setTimeout(()=>window.close(),800);}})();
+</script></body></html>
