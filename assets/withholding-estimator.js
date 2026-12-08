@@ -1,3 +1,4 @@
+window.dxTrack=window.dxTrack||function(n,p){p=p||{};try{(window.dataLayer=window.dataLayer||[]).push(Object.assign({event:n},p));}catch(e){}try{if(window.gtag)gtag('event',n,p);}catch(e){}};
 import {estimate} from './estimator-math.mjs?v=2';
 
 const $=id=>document.getElementById(id);
@@ -208,7 +209,7 @@ form.addEventListener('submit',event=>{
   lines.push(['Estimated federal tax after modeled credits',r.totalTax],['Estimated refundable credits',r.refundable],['Estimated projected refund or amount due',r.balance]);
   const dl=$('withholding-breakdown');dl.replaceChildren();
   for(const [label,n] of lines){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=money(n);dl.append(dt,dd);}
-  results.hidden=false;form.hidden=true;try{if(!location.search.includes('estimate=done'))history.pushState({},'',location.pathname+'?estimate=done');}catch(e){}results.focus();results.scrollIntoView({behavior:'smooth',block:'start'});
+  results.hidden=false;form.hidden=true;try{dxTrack('estimator_completed',{tool:'withholding'});}catch(e){}try{if(!location.search.includes('estimate=done'))history.pushState({},'',location.pathname+'?estimate=done');}catch(e){}results.focus();results.scrollIntoView({behavior:'smooth',block:'start'});
  }catch(error){
   const message=error.message||'We could not calculate this estimate.';
   if(message.includes('total wages plus business receipts')){

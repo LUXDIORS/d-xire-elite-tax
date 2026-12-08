@@ -1,3 +1,4 @@
+window.dxTrack=window.dxTrack||function(n,p){p=p||{};try{(window.dataLayer=window.dataLayer||[]).push(Object.assign({event:n},p));}catch(e){}try{if(window.gtag)gtag('event',n,p);}catch(e){}};
 import {estimate} from './estimator-math.mjs?v=2';
 
 const $=id=>document.getElementById(id);
@@ -43,6 +44,6 @@ form.addEventListener('submit',e=>{
  const dl=$('calc-breakdown');dl.replaceChildren();
  for(const [label,n] of lines){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=(n<0?'−':'')+money(Math.abs(n));dl.append(dt,dd);}
  results.hidden=false;results.focus();results.scrollIntoView({behavior:'smooth',block:'start'});
- try{history.pushState(null,'','?estimate=done');}catch{}
+ try{history.pushState(null,'','?estimate=done');}catch{}try{dxTrack('estimator_completed',{tool:'1099'});}catch(e){}
 });
 $('calc-again').addEventListener('click',()=>{results.hidden=true;try{history.replaceState(null,'',location.pathname);}catch{}$('receipts').focus();});
