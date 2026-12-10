@@ -46,3 +46,4 @@ nav a.service-detail-link{font-size:11px;color:var(--emerald);white-space:nowrap
 .dx-sol-perks .vip-counter strong{font-size:15px;letter-spacing:0;text-transform:none;color:#fff;margin:0}
 .dx-sol-link{color:#F2CB63;font-weight:700}
 @media (max-width:760px){.dx-sol-card{grid-template-columns:1fr}.dx-sol-main{padding:24px 20px}.dx-sol-perks{padding:22px 20px}}
+.dx-terms{margin:8px 0 0;font-size:12px}.dx-terms a{color:inherit;text-decoration:underline}
