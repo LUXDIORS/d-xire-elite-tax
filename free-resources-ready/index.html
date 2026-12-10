@@ -46,7 +46,7 @@ footer a{color:var(--emerald);font-weight:650}
 </head>
 <body>
 <div class="stripe" aria-hidden="true"></div>
-<header><a class="logo" href="/" target="_top" aria-label="D-XIRE Elite Tax home"><img src="/assets/dxire-official-transparent.png?v=81" alt="D-XIRE Elite Tax" width="1254" height="1254" style="aspect-ratio:auto;max-height:90px;object-fit:contain"></a></header>
+<header><a class="logo" href="/" target="_top" aria-label="D-XIRE Elite Tax home"><img src="/assets/dxire-email-logo.png" alt="D-XIRE Elite Tax" width="560" height="155"></a></header>
 <main>
   <section class="card" aria-labelledby="t">
     <p class="eyebrow">Free resources</p>
@@ -75,6 +75,7 @@ var R=[
 ];
 var p=new URLSearchParams(location.search),vals=[],name='';
 var pick=[],all=[];p.forEach(function(v,k){ if(/name|first/i.test(k)&&!/resource|check|choose|select|which|free/i.test(k)){ if(!name) name=v.split(/\s+/)[0]; return;} if(/mail|phone|link|url/i.test(k)||/@/.test(v)) return; all.push(v); if(/which|choose|select|resource|checklist|free/i.test(k)) pick.push(v); }); vals=pick.length?pick:all;
+try{var raw=decodeURIComponent(location.search.replace(/\+/g,' '));var mw=raw.match(/whichFree=([\s\S]*)$/i);if(mw){vals=[mw[1]];}var mn=raw.match(/[?&]name=([^&]*)/i);if(mn&&mn[1]&&!/\{/.test(mn[1]))name=mn[1].split(/\s+/)[0];}catch(e){}
 var txt=vals.join(' | ').replace(/1099[^|]*mixed|mixed[^|]*1099/i,'mixed');
 // split selections on common separators so "W-2 ... Checklist<br>Mixed-Income" both match
 var parts=vals.join('\n').split(/\n|<br>|,|;|\|/);
