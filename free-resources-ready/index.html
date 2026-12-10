@@ -74,7 +74,7 @@ var R=[
  {k:/mileage.*(pdf|print)|(pdf|print).*mileage/i,t:'Business Mileage Log',d:'Printable PDF',u:'/downloads/dxire-2026-business-mileage-log.pdf'}
 ];
 var p=new URLSearchParams(location.search),vals=[],name='';
-p.forEach(function(v,k){ if(/name|first/i.test(k)&&!name&&!/resource|check|choose|select/i.test(k)) name=v.split(/\s+/)[0]; else vals.push(v); });
+var pick=[],all=[];p.forEach(function(v,k){ if(/name|first/i.test(k)&&!/resource|check|choose|select|which|free/i.test(k)){ if(!name) name=v.split(/\s+/)[0]; return;} if(/mail|phone|link|url/i.test(k)||/@/.test(v)) return; all.push(v); if(/which|choose|select|resource|checklist|free/i.test(k)) pick.push(v); }); vals=pick.length?pick:all;
 var txt=vals.join(' | ').replace(/1099[^|]*mixed|mixed[^|]*1099/i,'mixed');
 // split selections on common separators so "W-2 ... Checklist<br>Mixed-Income" both match
 var parts=vals.join('\n').split(/\n|<br>|,|;|\|/);
