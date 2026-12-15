@@ -49,3 +49,5 @@ nav a.service-detail-link{font-size:11px;color:var(--emerald);white-space:nowrap
 .dx-terms{margin:8px 0 0;font-size:12px}.dx-terms a{color:inherit;text-decoration:underline}
 .two-col.photo-centered{grid-template-columns:1fr;justify-items:center;text-align:center;gap:30px;max-width:760px;margin-left:auto;margin-right:auto}.two-col.photo-centered img{width:min(100%,400px);aspect-ratio:4/5;max-height:none;object-position:center 22%;margin:0 auto;display:block}.two-col.photo-centered .kicker{justify-content:center}.two-col.photo-centered h2{margin-left:auto;margin-right:auto}.two-col.photo-centered p{margin-left:auto;margin-right:auto;max-width:640px}
 .final-cta p a,.bottom-waitlist-cta p a{color:#F0B323;text-decoration:underline;text-underline-offset:2px;font-weight:700}
+
+.hero .quick-answer,.interior-hero .quick-answer,.quick-answer{margin:22px 0 6px;padding:16px 20px;background:#fff;border-left:6px solid var(--amber,#F0B323);border-radius:4px;max-width:820px;line-height:1.55;color:#173b2f}.quick-answer a{color:inherit;text-decoration:underline}
