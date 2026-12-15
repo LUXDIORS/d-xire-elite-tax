@@ -47,3 +47,4 @@ nav a.service-detail-link{font-size:11px;color:var(--emerald);white-space:nowrap
 .dx-sol-link{color:#F2CB63;font-weight:700}
 @media (max-width:760px){.dx-sol-card{grid-template-columns:1fr}.dx-sol-main{padding:24px 20px}.dx-sol-perks{padding:22px 20px}}
 .dx-terms{margin:8px 0 0;font-size:12px}.dx-terms a{color:inherit;text-decoration:underline}
+.two-col.photo-centered{grid-template-columns:1fr;justify-items:center;text-align:center;gap:30px;max-width:760px;margin-left:auto;margin-right:auto}.two-col.photo-centered img{width:min(100%,400px);aspect-ratio:4/5;max-height:none;object-position:center 22%;margin:0 auto;display:block}.two-col.photo-centered .kicker{justify-content:center}.two-col.photo-centered h2{margin-left:auto;margin-right:auto}.two-col.photo-centered p{margin-left:auto;margin-right:auto;max-width:640px}
