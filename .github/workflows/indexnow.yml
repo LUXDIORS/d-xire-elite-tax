@@ -9,15 +9,37 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 2}
-      - name: Collect changed pages
+      - name: Collect pages whose content really changed
         id: urls
         run: |
-          git diff --name-only HEAD~1 HEAD -- '*index.html' | grep -v -E '^(waitlist-confirmation|instagram|tiktok|pinterest)/' \
-            | sed -e 's#index.html$##' -e 's#^#https://dxireelitetax.com/#' > urls.txt || true
-          if git diff --name-only HEAD~1 HEAD | grep -q '^sitemap.xml$'; then
-            grep -o '<loc>[^<]*' sitemap.xml | sed 's/<loc>//' >> urls.txt
-          fi
-          sort -u urls.txt -o urls.txt; cat urls.txt; echo "count=$(wc -l < urls.txt)" >> "$GITHUB_OUTPUT"
+          python3 - <<'PY'
+          import re, subprocess
+          def show(rev, path):
+              r = subprocess.run(['git', 'show', f'{rev}:{path}'], capture_output=True, text=True)
+              return r.stdout if r.returncode == 0 else None
+          def norm(s):
+              # ignore cache-busting version numbers so a stylesheet bump doesn't count as a content change
+              return re.sub(r'\?v=\d+', '', s or '')
+          changed = subprocess.run(['git', 'diff', '--name-only', 'HEAD~1', 'HEAD'], capture_output=True, text=True).stdout.split()
+          skip = re.compile(r'^(waitlist-confirmation|free-resources-ready|instagram|tiktok|pinterest)/')
+          urls = set()
+          for f in changed:
+              if not f.endswith('index.html') or skip.match(f):
+                  continue
+              new = show('HEAD', f)
+              if new is None or 'noindex' in new[:4000]:
+                  continue
+              if norm(show('HEAD~1', f)) == norm(new):
+                  continue
+              urls.add('https://dxireelitetax.com/' + f[:-len('index.html')])
+          if 'sitemap.xml' in changed:
+              old = set(re.findall(r'<loc>([^<]+)', show('HEAD~1', 'sitemap.xml') or ''))
+              new = set(re.findall(r'<loc>([^<]+)', show('HEAD', 'sitemap.xml') or ''))
+              urls |= (new - old)   # only pages newly added to the sitemap
+          open('urls.txt', 'w').write('\n'.join(sorted(urls)) + ('\n' if urls else ''))
+          print('\n'.join(sorted(urls)) or '(nothing to ping)')
+          open(__import__('os').environ['GITHUB_OUTPUT'], 'a').write(f'count={len(urls)}\n')
+          PY
       - name: Wait for Cloudflare Pages to publish
         if: steps.urls.outputs.count != '0'
         run: sleep 150
