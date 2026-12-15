@@ -1,0 +1,6 @@
+<!DOCTYPE html><html><head><meta name="robots" content="noindex"><title>relay</title></head><body>relay
+<script>
+(async()=>{const q=new URLSearchParams(location.search);const fs=(q.get('f')||'').split(',').filter(Boolean);const out=[];
+for(const f of fs){const r=await fetch(f+'?c='+Date.now(),{cache:'no-store'});const b=await r.arrayBuffer();out.push({name:f,type:f.endsWith('.mp4')?'video/mp4':'image/jpeg',buf:b});}
+if(window.opener){window.opener.postMessage({relay:1,files:out},'*',out.map(o=>o.buf));document.body.textContent='sent';setTimeout(()=>window.close(),300);}else document.body.textContent='no opener';})();
+</script></body></html>
