@@ -1,5 +1,5 @@
 // POST /api/vip-hook?t=TOKEN  (Jotform webhook for the 2027 VIP List form)
-const FORM_ID = '262875756033061';
+const FORM_IDS = ['262875756033061', '263559343191058']; // English VIP form, Spanish VIP form
 export async function onRequestPost({ request, env }) {
   const url = new URL(request.url);
   if (!env.VIP_HOOK_TOKEN || url.searchParams.get('t') !== env.VIP_HOOK_TOKEN) {
@@ -13,7 +13,7 @@ export async function onRequestPost({ request, env }) {
   } catch (e) {
     return new Response('bad request', { status: 400 });
   }
-  if (formID !== FORM_ID || !/^\d{6,}$/.test(submissionID)) return new Response('ignored', { status: 200 });
+  if (!FORM_IDS.includes(formID) || !/^\d{6,}$/.test(submissionID)) return new Response('ignored', { status: 200 });
   const seenKey = 'sub:' + submissionID;
   if (await env.VIP_KV.get(seenKey)) return new Response('duplicate', { status: 200 });
   await env.VIP_KV.put(seenKey, '1');
