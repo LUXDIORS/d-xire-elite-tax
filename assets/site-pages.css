@@ -51,3 +51,10 @@ nav a.service-detail-link{font-size:11px;color:var(--emerald);white-space:nowrap
 .final-cta p a,.bottom-waitlist-cta p a{color:#F0B323;text-decoration:underline;text-underline-offset:2px;font-weight:700}
 
 .hero .quick-answer,.interior-hero .quick-answer,.quick-answer{margin:22px 0 6px;padding:16px 20px;background:#fff;border-left:6px solid var(--amber,#F0B323);border-radius:4px;max-width:820px;line-height:1.55;color:#173b2f}.quick-answer a{color:inherit;text-decoration:underline}
+
+/* generic article tables (pages built without .dx-table) */
+.table-wrap{overflow-x:auto;margin:16px 0 8px}
+.table-wrap table:not(.dx-table){border-collapse:collapse;width:100%;font-size:15px;background:#fff;border-radius:4px}
+.table-wrap table:not(.dx-table) th,.table-wrap table:not(.dx-table) td{padding:11px 13px;border-bottom:1px solid rgba(23,45,43,.18);text-align:left;vertical-align:top}
+.table-wrap table:not(.dx-table) th{background:#F0EBDD;font-size:13px;letter-spacing:.02em}
+.table-wrap table:not(.dx-table) td:first-child{font-weight:700}
