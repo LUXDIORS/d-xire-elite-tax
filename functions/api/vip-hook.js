@@ -14,17 +14,20 @@ const incomeCode = (v) => {
 };
 const reachCode = (v) => (/text/i.test(v) ? 'Text' : /call|llamada/i.test(v) ? 'Call' : 'Email');
 
-export function toLead(raw, formID, submissionID) {
-  const name = raw.q2_q2_fullname0 || {};
-  const phone = raw.q5_q5_phone3;
+export function toLead(rawIn, formID, submissionID) {
+  // Match answers by question number (q8_...), so renaming a question in Jotform can't break this.
+  const q = {};
+  for (const [k, v] of Object.entries(rawIn)) { const m = /^q(\d+)_/.exec(k); if (m) q[m[1]] = v; }
+  const name = q[2] || {};
+  const phone = q[5];
   const spanish = formID === SPANISH_FORM;
-  const textsOk = !!text(raw.q8_q8_checkbox6);
-  const income = text(raw.q7_q7_radio5), reach = text(raw.q6_q6_radio4);
+  const textsOk = !!text(q[8]);
+  const income = text(q[7]), reach = text(q[6]);
   return {
     first_name: text(name.first),
     last_name: text(name.last),
     phone: text(phone && typeof phone === 'object' ? phone.full : phone),
-    email: text(raw.q4_q4_email2),
+    email: text(q[4]),
     message: '2027 VIP list sign-up',
     // Kuzzi shows the form name in Lead History but not the extra answers, so the key facts go here.
     form_name: [spanish ? '2027 VIP (Spanish)' : '2027 VIP', textsOk ? 'Texts OK' : 'NO TEXTS', incomeCode(income), reachCode(reach)].join(' - '),
@@ -32,7 +35,7 @@ export function toLead(raw, formID, submissionID) {
     best_way_to_reach: reach,
     income_type: income,
     language: spanish ? 'Spanish' : 'English',
-    utm_source: text(raw.q14_utmSource),
+    utm_source: text(q[14]),
     jotform_id: submissionID,
   };
 }
