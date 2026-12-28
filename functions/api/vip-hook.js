@@ -7,20 +7,30 @@ const SPANISH_FORM = '263559343191058';
 const FORM_IDS = ['262875756033061', '263559343191058']; // English VIP form, Spanish VIP form
 const text = (v) => (Array.isArray(v) ? v.join(', ') : v == null ? '' : String(v)).trim().slice(0, 300);
 
+const incomeCode = (v) => {
+  if (!v) return 'Income not given';
+  const w2 = /W-2/i.test(v), biz = /1099/.test(v);
+  return w2 && biz ? 'W-2+1099' : w2 ? 'W-2' : biz ? '1099' : /other|otros/i.test(v) ? 'Other income' : 'Income unsure';
+};
+const reachCode = (v) => (/text/i.test(v) ? 'Text' : /call|llamada/i.test(v) ? 'Call' : 'Email');
+
 export function toLead(raw, formID, submissionID) {
   const name = raw.q2_q2_fullname0 || {};
   const phone = raw.q5_q5_phone3;
   const spanish = formID === SPANISH_FORM;
+  const textsOk = !!text(raw.q8_q8_checkbox6);
+  const income = text(raw.q7_q7_radio5), reach = text(raw.q6_q6_radio4);
   return {
     first_name: text(name.first),
     last_name: text(name.last),
     phone: text(phone && typeof phone === 'object' ? phone.full : phone),
     email: text(raw.q4_q4_email2),
     message: '2027 VIP list sign-up',
-    form_name: spanish ? '2027 VIP List (Spanish)' : '2027 VIP List',
-    agreed_to_texts: text(raw.q8_q8_checkbox6) ? 'Yes' : 'No',
-    best_way_to_reach: text(raw.q6_q6_radio4),
-    income_type: text(raw.q7_q7_radio5),
+    // Kuzzi shows the form name in Lead History but not the extra answers, so the key facts go here.
+    form_name: [spanish ? '2027 VIP (Spanish)' : '2027 VIP', textsOk ? 'Texts OK' : 'NO TEXTS', incomeCode(income), reachCode(reach)].join(' - '),
+    agreed_to_texts: textsOk ? 'Yes' : 'No',
+    best_way_to_reach: reach,
+    income_type: income,
     language: spanish ? 'Spanish' : 'English',
     utm_source: text(raw.q14_utmSource),
     jotform_id: submissionID,
@@ -31,11 +41,14 @@ async function sendToKuzzi(env, rawRequest, formID, submissionID) {
   if (!env.KUZZI_KEY) return;
   let status = 'error';
   try {
-    const res = await fetch(KUZZI_URL, {
+    const lead = toLead(JSON.parse(rawRequest), formID, submissionID);
+    const post = () => fetch(KUZZI_URL, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'X-Kuzzi-Key': env.KUZZI_KEY },
-      body: JSON.stringify(toLead(JSON.parse(rawRequest), formID, submissionID)),
+      body: JSON.stringify(lead),
     });
+    let res = await post();
+    if (res.status === 400 || res.status === 422) { lead.form_name = '2027 VIP List'; res = await post(); }
     status = String(res.status);
   } catch (e) {}
   // Status only, never the person's details.
