@@ -5,6 +5,11 @@
 const KUZZI_URL = 'https://api.taxshield.app/api/v1/marketing/website-leads/wl_EJVCXDE9aT6e3IgsWkszOrWQ/';
 const SPANISH_FORM = '263559343191058';
 const FORM_IDS = ['262875756033061', '263559343191058']; // English VIP form, Spanish VIP form
+// Other website forms: sent to Kuzzi only, never counted as VIP sign-ups.
+const CONTACT_FORM = '263107585683061';
+const CHECKLIST_FORM = '262877031582058';
+const REFERRAL_FORM = '262984883633069';
+const OTHER_FORMS = [CONTACT_FORM, CHECKLIST_FORM, REFERRAL_FORM];
 const text = (v) => (Array.isArray(v) ? v.join(', ') : v == null ? '' : String(v)).trim().slice(0, 300);
 
 const incomeCode = (v) => {
@@ -13,6 +18,29 @@ const incomeCode = (v) => {
   return w2 && biz ? 'W-2+1099' : w2 ? 'W-2' : biz ? '1099' : /other|otros/i.test(v) ? 'Other income' : 'Income unsure';
 };
 const reachCode = (v) => (/text/i.test(v) ? 'Text' : /call|llamada/i.test(v) ? 'Call' : 'Email');
+
+// The consent widget must clearly say yes; anything unclear counts as no.
+const saidYes = (v) => { const t = text(v); return /accept|agree|yes|true|checked/i.test(t) && !/\b(not|no|false)\b|unchecked|declin|disagree/i.test(t); };
+
+export function toOtherLead(rawIn, formID, submissionID) {
+  const q = {};
+  for (const [k, v] of Object.entries(rawIn)) { const m = /^q(\d+)_/.exec(k); if (m) q[m[1]] = v; }
+  const person = (n, e, p) => ({
+    first_name: text((q[n] || {}).first), last_name: text((q[n] || {}).last), email: text(q[e]),
+    phone: text(q[p] && typeof q[p] === 'object' ? q[p].full : q[p]), language: 'English', jotform_id: submissionID,
+  });
+  if (formID === CONTACT_FORM) {
+    return { ...person(3, 4, 5), message: text(q[7]) || 'Contact form', agreed_to_texts: 'No',
+      form_name: ['Contact form', 'NO TEXTS', text(q[6]) || 'No topic'].join(' - ') };
+  }
+  if (formID === CHECKLIST_FORM) {
+    const ok = saidYes(q[9]);
+    return { ...person(4, 5, 6), message: 'Free checklist download: ' + text(q[7]), agreed_to_texts: ok ? 'Yes' : 'No',
+      form_name: ['Free checklist', ok ? 'Texts OK' : 'NO TEXTS', saidYes(q[8]) ? 'Emails OK' : 'NO MARKETING EMAILS'].join(' - ') };
+  }
+  return { ...person(3, 4, 5), message: 'Referral partner application', agreed_to_texts: 'No',
+    form_name: ['REFERRAL PARTNER', 'NO TEXTS', 'Prefers ' + (text(q[11]) || 'Email')].join(' - ') };
+}
 
 export function toLead(rawIn, formID, submissionID) {
   // Match answers by question number (q8_...), so renaming a question in Jotform can't break this.
@@ -44,14 +72,15 @@ async function sendToKuzzi(env, rawRequest, formID, submissionID) {
   if (!env.KUZZI_KEY) return;
   let status = 'error';
   try {
-    const lead = toLead(JSON.parse(rawRequest), formID, submissionID);
+    const other = OTHER_FORMS.includes(formID);
+    const lead = (other ? toOtherLead : toLead)(JSON.parse(rawRequest), formID, submissionID);
     const post = () => fetch(KUZZI_URL, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'X-Kuzzi-Key': env.KUZZI_KEY },
       body: JSON.stringify(lead),
     });
     let res = await post();
-    if (res.status === 400 || res.status === 422) { lead.form_name = '2027 VIP List'; res = await post(); }
+    if (res.status === 400 || res.status === 422) { lead.form_name = other ? 'Website form' : '2027 VIP List'; res = await post(); }
     status = String(res.status);
   } catch (e) {}
   // Status only, never the person's details.
@@ -72,12 +101,15 @@ export async function onRequestPost({ request, env, waitUntil }) {
   } catch (e) {
     return new Response('bad request', { status: 400 });
   }
-  if (!FORM_IDS.includes(formID) || !/^\d{6,}$/.test(submissionID)) return new Response('ignored', { status: 200 });
+  const other = OTHER_FORMS.includes(formID);
+  if ((!other && !FORM_IDS.includes(formID)) || !/^\d{6,}$/.test(submissionID)) return new Response('ignored', { status: 200 });
   const seenKey = 'sub:' + submissionID;
   if (await env.VIP_KV.get(seenKey)) return new Response('duplicate', { status: 200 });
   await env.VIP_KV.put(seenKey, '1');
-  const claimed = (parseInt((await env.VIP_KV.get('claimed')) || '0', 10) || 0) + 1;
-  await env.VIP_KV.put('claimed', String(claimed));
+  if (!other) {
+    const claimed = (parseInt((await env.VIP_KV.get('claimed')) || '0', 10) || 0) + 1;
+    await env.VIP_KV.put('claimed', String(claimed));
+  }
   waitUntil(sendToKuzzi(env, rawRequest, formID, submissionID));
   return new Response('ok', { status: 200 });
 }
